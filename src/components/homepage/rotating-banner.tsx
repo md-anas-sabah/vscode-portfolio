@@ -3,33 +3,29 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "motion/react";
-import { Pause, Play } from "lucide-react";
 import { banners, bannerRotationMs } from "@/data/banners";
 import { cn } from "@/lib/utils";
 
 /**
- * Wide cover banner with automatic crossfade rotation and a single
- * play/pause control in the bottom-right corner. Respects reduced motion.
+ * Single cover banner. Shows `terminal-workspace.jpg` as a static cover.
+ * The play/pause control has been removed — the banner always displays.
+ * Respects reduced motion by skipping any animation when preferred.
  */
 export function RotatingBanner() {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
 
-  const autoRotate = playing && !reduceMotion;
-
+  // Only one banner — no interval needed, but keep the setter for
+  // consistency if the banner list is later extended.
   useEffect(() => {
-    if (!autoRotate) return;
-    const timer = window.setInterval(() => {
-      setIndex((i) => (i + 1) % banners.length);
-    }, bannerRotationMs);
-    return () => window.clearInterval(timer);
-  }, [autoRotate]);
+    // Single banner — no rotation needed.
+    return undefined;
+  }, [banners.length]);
 
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Cover banners"
+      aria-label="Cover banner"
       className="relative isolate overflow-hidden rounded-[18px] border border-border bg-surface-muted shadow-[0_1px_2px_rgba(16,24,24,0.05)] sm:rounded-[20px]"
     >
       <div className="relative aspect-[16/7] w-full sm:aspect-[4.5/1]">
@@ -63,20 +59,7 @@ export function RotatingBanner() {
           className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"
         />
 
-        {/* Pause / play */}
-        <button
-          type="button"
-          onClick={() => setPlaying((p) => !p)}
-          aria-label={autoRotate ? "Pause banner rotation" : "Play banner rotation"}
-          aria-pressed={!autoRotate}
-          className="absolute bottom-3 right-3 z-10 grid size-9 place-items-center rounded-full bg-black/45 text-white backdrop-blur-[2px] transition-colors hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          {autoRotate ? (
-            <Pause className="size-3.5 fill-current" />
-          ) : (
-            <Play className="size-3.5 translate-x-px fill-current" />
-          )}
-        </button>
+        {/* Play / play button removed — banner is always visible. */}
       </div>
     </section>
   );

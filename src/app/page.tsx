@@ -7,7 +7,6 @@ import { FeaturedBlogs } from "@/components/homepage/featured-blogs";
 import { GuestbookPreview } from "@/components/guestbook/guestbook-preview";
 import { ContactSection } from "@/components/contact/contact-section";
 import { WebsiteInsights } from "@/components/analytics/website-insights";
-import { QuoteRotator } from "@/components/homepage/quote-rotator";
 import { VisitorCounter } from "@/components/analytics/visitor-counter";
 import { ExperienceAccordion } from "@/components/work/experience-accordion";
 import { Reveal } from "@/components/shared/reveal";
@@ -70,10 +69,6 @@ export default async function HomePage() {
         <Suspense fallback={<SectionSkeleton lines={4} />}>
           <GuestbookPreview />
         </Suspense>
-      </Reveal>
-
-      <Reveal>
-        <QuoteRotator />
       </Reveal>
 
       <Reveal>

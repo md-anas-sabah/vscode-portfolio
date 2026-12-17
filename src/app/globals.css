@@ -152,6 +152,13 @@
 }
 
 @layer components {
+  .email-link {
+    @apply inline-flex size-8 items-center justify-center rounded-lg border border-border bg-surface-muted/50 text-foreground/75 transition-colors hover:bg-surface-muted hover:text-foreground;
+  }
+  .email-link svg {
+    @apply size-4 [&]:translate-x-2;
+  }
+
   .container-page {
     width: 100%;
     max-width: 800px;

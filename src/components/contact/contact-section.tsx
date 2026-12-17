@@ -77,7 +77,7 @@ export function ContactSection() {
         setStatus("error");
         setErrorMessage(
           payload.error ??
-            "Something went wrong while sending your message. Please try email instead.",
+          "Something went wrong while sending your message. Please try email instead.",
         );
         return;
       }
