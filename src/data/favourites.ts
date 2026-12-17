@@ -16,6 +16,35 @@ import type { FavouriteEntry } from "@/types";
  *   link: "https://…",
  * }
  */
-export const favourites: FavouriteEntry[] = [];
+export const favourites: FavouriteEntry[] = [
+  {
+    slug: "one-piece",
+    title: "One Piece",
+    year: 1999,
+    poster: "/images/favourites/one-piece.jpg",
+    kind: "series",
+  },
+  {
+    slug: "naruto",
+    title: "Naruto",
+    year: 2002,
+    poster: "/images/favourites/naruto.jpg",
+    kind: "series",
+  },
+  {
+    slug: "friends",
+    title: "Friends",
+    year: 1994,
+    poster: "/images/favourites/friends.webp",
+    kind: "series",
+  },
+  {
+    slug: "big-bang-theory",
+    title: "The Big Bang Theory",
+    year: 2007,
+    poster: "/images/favourites/ttbb.webp",
+    kind: "series",
+  },
+];
 
 export const musicRecommendations: FavouriteEntry[] = [];

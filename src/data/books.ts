@@ -18,4 +18,23 @@ import type { BookEntry } from "@/types";
  *   link: "https://…",          // optional
  * }
  */
-export const books: BookEntry[] = [];
+export const books: BookEntry[] = [
+  {
+    slug: "one-piece",
+    title: "One Piece",
+    author: "Eiichiro Oda",
+    cover: "/images/books/one-piece.jpg",
+    status: "Read",
+    rating: 5,
+    link: "https://en.wikipedia.org/wiki/One_Piece",
+  },
+  {
+    slug: "ai-agents-action",
+    title: "AI Agents in Action",
+    author: "Michael Lanham",
+    cover: "/images/books/ai-agents-action.webp",
+    status: "Read",
+    rating: 4,
+    link: "https://www.manning.com/books/ai-agents-in-action",
+  },
+];

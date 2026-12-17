@@ -269,8 +269,7 @@ export function WebsiteInsights({ initialSummary }: WebsiteInsightsProps) {
             />
             <Tooltip
               content={<ChartTooltip />}
-              cursor={{ stroke: "var(--primary)" }}
-              item={{ stroke: "var(--primary)" }}
+              cursor={{ stroke: "var(--border-strong)" }}
               wrapperStyle={{ opacity: 0.9 }}
             />
             <Area
