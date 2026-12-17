@@ -87,7 +87,7 @@ export default function BooksPage() {
                             book.title
                           )}
                         </h3>
-                        <Badge variant="outline">{book.status}</Badge>
+                        {/* <Badge variant="outline">{book.status}</Badge> */}
                       </div>
                       <p className="mt-0.5 text-[12px] text-muted-foreground">{book.author}</p>
                       {typeof book.rating === "number" && (

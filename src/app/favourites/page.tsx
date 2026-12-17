@@ -25,7 +25,7 @@ export default function FavouritesPage() {
     <div className="container-page pb-16 pt-8">
       <PageHeader
         title="Favourites"
-        description="Films and shows worth recommending — the ones I'll happily rewatch."
+        description="Films and shows worth recommending - the ones I'll happily rewatch."
       />
 
       {groups.length === 0 ? (
