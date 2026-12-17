@@ -1,0 +1,135 @@
+---
+title: "Notes from building this portfolio on Next.js 16"
+description: "A few practical lessons from rebuilding my portfolio from scratch with Next.js 16, React 19, Supabase and a lot of restraint about what not to fake."
+date: "2026-12-16"
+tags: ["nextjs", "typescript", "supabase", "engineering"]
+coverImage: "/banners/blueprint.svg"
+draft: false
+---
+
+I recently rebuilt my personal site from the ground up. The old version was a Next.js 12 pages-router project; the new one runs on Next.js 16 with the App Router, React 19, Tailwind CSS v4 and Supabase. Along the way I kept notes on the parts that surprised me, and this post is that notebook cleaned up.
+
+The short version: the hard part of a portfolio isn't the animations. It's deciding what the site should say when it *doesn't* have something to show.
+
+## Next.js 16 changes the shape of page props
+
+The biggest day-to-day change is that `params` and `searchParams` are Promises now. In every page and route handler, you await them before reading values:
+
+```tsx title="src/app/blog/[slug]/page.tsx"
+interface BlogPostProps {
+  params: Promise<{ slug: string }>;
+}
+
+export default async function BlogPostPage({ params }: BlogPostProps) {
+  const { slug } = await params;
+  const post = await getResolvedPost(slug);
+  if (!post) notFound();
+
+  return <Article post={post} />;
+}
+```
+
+The same pattern applies to route handlers. A dynamic segment like `/api/guestbook/[id]` gives you a `context.params` Promise:
+
+```ts title="src/app/api/guestbook/[id]/route.ts"
+export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+  if (!z.string().uuid().safeParse(id).success) {
+    return NextResponse.json({ error: "Invalid entry id." }, { status: 400 });
+  }
+  // ...authorization checks, then delete
+}
+```
+
+Two smaller renames caught me too: `middleware.ts` is now `proxy.ts`, and `next lint` is gone in favour of running ESLint directly. Reading the bundled docs under `node_modules/next/dist/docs` saved more time than guessing from memory.
+
+## Server components decide what the browser never sees
+
+A portfolio has a mix of private and public data. My rule for this codebase: the browser only receives rows it is allowed to display, already filtered and shaped.
+
+For the guestbook, the server reads with the service-role client, then maps database rows into a `GuestbookEntry` object with camelCase fields and computed values like `likedByMe`:
+
+```ts
+const { data, error } = await admin
+  .from("guestbook_entries")
+  .select("id, user_id, author_name, message, created_at, is_hidden, is_approved")
+  .eq("is_approved", true)
+  .eq("is_hidden", false)
+  .order("created_at", { ascending: false })
+  .limit(100);
+```
+
+Hidden and unapproved entries never cross the network boundary for normal visitors. Admins get a separate `?all=1` view, and only after the server verifies their session and checks admin membership.
+
+## Row Level Security is the second line of defense
+
+Even though my API routes use the service-role key, I still wrote RLS policies for every table. If I ever call Supabase directly from the browser with the publishable key, the database should refuse anything the server wouldn't allow.
+
+A small security-definer helper makes admin checks reusable inside policies:
+
+```sql
+create or replace function public.is_portfolio_admin(check_user uuid default auth.uid())
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.portfolio_admins where user_id = check_user
+  );
+$$;
+```
+
+With that in place, the update policy for guestbook notes reads almost like a sentence: owners can edit their own visible notes, admins can edit anything.
+
+- **Owners** can change their message but not pin, hide or approve it.
+- **Admins** can moderate any row.
+- **Contact messages and analytics events** have no anon or authenticated policies at all — only the server's service-role key can touch them.
+
+## Aggregate analytics without third-party scripts
+
+I wanted the "website insights" panel on the homepage to be real, but I didn't want to embed a tracking script or store anything that identifies a person. The compromise:
+
+1. A random `anas_vid` cookie is issued by the server on the first page view. It is not derived from anything about the visitor.
+2. Bot user-agents are ignored, and `/admin`, `/api` and `/auth` paths are never recorded.
+3. Aggregation happens inside Postgres. The `portfolio_analytics_summary(p_days)` function returns only daily counts, window totals and an all-time unique-visitor count.
+
+```sql
+create or replace function public.portfolio_analytics_summary(p_days integer default 7)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  -- returns { days: [...], current: {...}, previous: {...}, totalVisitors }
+  -- see supabase/migrations/0001_init.sql for the full query
+$$;
+```
+
+The public API route calls that function and caches the response for a minute. No raw rows, paths per visitor or IP addresses are ever exposed.
+
+## Honest empty states beat fake content
+
+The most useful constraint I gave myself was this: **if a section has no verified content, it should say so**. The music player ships with a configuration checklist instead of a pretend playlist. The books and favourites pages explain that nothing has been added yet. Draft project case studies stay invisible until their details are confirmed.
+
+That sounds like a downgrade, but it isn't. A visitor can tell the difference between a site that was carefully finished and one padded with lorem ipsum. An honest empty state also doubles as documentation for future me: the page literally tells me what to add and where.
+
+## Where the content lives
+
+Everything editable lives in plain TypeScript or MDX:
+
+- `src/config/site.ts` — name, roles, links, availability, resume path
+- `src/data/*.ts` — experience, projects, technologies, books, favourites, playlist
+- `src/content/blog/*.mdx` — local posts like this one
+
+Posts from DEV Community are merged in at build time through their public API and sanitised before rendering, with local MDX taking precedence when slugs collide. If you want to write a post that lives here instead of on DEV, drop an `.mdx` file in `src/content/blog/` and it will show up on the blog page and in the sitemap automatically.
+
+## What I'd do differently next time
+
+- **Start with the data files.** Writing `site.ts` and the `data/` modules before any components made every page a matter of composition rather than hard-coded strings.
+- **Design the empty states early.** They shaped the UI more than I expected — especially for the guestbook and analytics panel.
+- **Keep secrets server-only from day one.** Only two environment variables are public (`NEXT_PUBLIC_*`); the service-role key and SMTP credentials never leave route handlers.
+
+If you're rebuilding your own portfolio, I hope some of this is useful. If you spot something in this site that could be better, the guestbook and the contact form are both open.
