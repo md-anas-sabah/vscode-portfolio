@@ -9,7 +9,6 @@ import { PreferencesProvider } from "@/components/layout/preferences-provider";
 import { UIProvider } from "@/components/layout/ui-provider";
 import { CommandPalette } from "@/components/command-palette/command-palette";
 import { TerminalModal } from "@/components/terminal/terminal-modal";
-import { MittuPet } from "@/components/pet/mittu-pet";
 import { BackToTop } from "@/components/shared/back-to-top";
 import { AnalyticsTracker } from "@/components/analytics/analytics-tracker";
 
@@ -48,7 +47,6 @@ export function Providers({ children }: { children: ReactNode }) {
               {children}
               <CommandPalette />
               <TerminalModal />
-              <MittuPet />
               <BackToTop />
               <AnalyticsTracker />
               <ThemedToaster />

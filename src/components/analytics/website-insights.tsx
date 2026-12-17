@@ -175,7 +175,16 @@ export function WebsiteInsights({ initialSummary }: WebsiteInsightsProps) {
         }
       />
 
-      <div className="surface-card overflow-hidden">
+      <div className="glass-panel overflow-hidden">
+        {/* AI-inspired subtle gradient background */}
+        <div
+          className="absolute inset-0 pointer-events-none overflow-hidden"
+          style={{
+            background:
+              "radial-gradient(ellipse 80% 50% at 20% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 50%), radial-gradient(ellipse 60% 40% at 80% 80%, rgba(100, 116, 139, 0.05) 0%, transparent 50%)",
+          }}
+        />
+
         <dl className="grid grid-cols-2 divide-x divide-border border-b border-border sm:grid-cols-4">
           <div className="p-3.5">
             <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
@@ -218,79 +227,90 @@ export function WebsiteInsights({ initialSummary }: WebsiteInsightsProps) {
             <dd className="mt-1 text-[10.5px] text-muted-foreground">unique, first-party</dd>
           </div>
         </dl>
-
-        <div className="h-[200px] w-full px-1.5 pb-2 pt-4 sm:h-[230px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={rows} margin={{ top: 4, right: 14, left: -18, bottom: 0 }}>
-              <defs>
-                <linearGradient id="views-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.32} />
-                  <stop offset="100%" stopColor="var(--accent)" stopOpacity={0.02} />
-                </linearGradient>
-                <linearGradient id="visitors-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--muted-foreground)" stopOpacity={0.2} />
-                  <stop offset="100%" stopColor="var(--muted-foreground)" stopOpacity={0.02} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid
-                stroke="var(--border)"
-                strokeDasharray="3 3"
-                vertical={false}
-              />
-              <XAxis
-                dataKey="label"
-                tickLine={false}
-                axisLine={false}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
-                interval="preserveStartEnd"
-                minTickGap={18}
-              />
-              <YAxis
-                allowDecimals={false}
-                tickLine={false}
-                axisLine={false}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
-                width={44}
-              />
-              <Tooltip content={<ChartTooltip />} cursor={{ stroke: "var(--border-strong)" }} />
-              <Area
-                type="monotone"
-                dataKey="visitors"
-                stroke="var(--muted-foreground)"
-                strokeWidth={1.5}
-                fill="url(#visitors-fill)"
-                dot={false}
-                activeDot={{ r: 3 }}
-              />
-              <Area
-                type="monotone"
-                dataKey="views"
-                stroke="var(--accent)"
-                strokeWidth={2}
-                fill="url(#views-fill)"
-                dot={false}
-                activeDot={{ r: 3.5 }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-accent" aria-hidden /> Page views
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-muted-foreground" aria-hidden /> Visitors
-            </span>
-          </span>
-          <span>
-            {summary.hasData
-              ? "First-party visitor cookie · bots filtered · /admin excluded"
-              : "Connected — waiting for visits to be recorded"}
-          </span>
-        </div>
       </div>
+
+      <div className="mt-6 glass- h-[280px] w-full px-1.5 pb-2 pt-4 sm:h-[350px] sm:mt-8">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={rows} margin={{ top: 12, right: 14, left: 0, bottom: 20 }}>
+            <defs>
+              <linearGradient id="views-fill" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="#60a5fa" stopOpacity={0.15} />
+              </linearGradient>
+              <linearGradient id="visitors-fill" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#94a3b8" stopOpacity={0.25} />
+                <stop offset="100%" stopColor="#64748b" stopOpacity={0.08} />
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            {/* Chart grid removed for cleaner look against background */}
+            <XAxis
+              dataKey="label"
+              type="category"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: "#94a3b8", fontSize: 10, fontWeight: 500 }}
+              interval="preserveStartEnd"
+              minTickGap={8}
+              domain={[-1, 1]}
+            />
+            <YAxis
+              allowDecimals={false}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: "#94a3b8", fontSize: 10 }}
+              domain={[-1, 1]}
+            />
+            <Tooltip
+              content={<ChartTooltip />}
+              cursor={{ stroke: "var(--primary)" }}
+              item={{ stroke: "var(--primary)" }}
+              wrapperStyle={{ opacity: 0.9 }}
+            />
+            <Area
+              type="monotone"
+              dataKey="visitors"
+              stroke="#94a3b8"
+              strokeWidth={1.5}
+              fill="url(#visitors-fill)"
+              dot={false}
+              activeDot={{ r: 4, fill: "#94a3b8" }}
+              isAnimationActive={false}
+              filter="url(#glow)"
+            />
+            <Area
+              type="monotone"
+              dataKey="views"
+              stroke="#3b82f6"
+              strokeWidth={2.5}
+              fill="url(#views-fill)"
+              dot={false}
+              activeDot={{ r: 5, fill: "#3b82f6" }}
+              isAnimationActive={false}
+              filter="url(#glow)"
+            />
+          </AreaChart>
+
+          {/* Chart legend */}
+          <div className="absolute -top-2 right-1/2 flex gap-2 transform -translate-x-1/2">
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <span className="size-2.5 rounded-full bg-[var(--primary)]" />
+              <span>Views</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <span className="size-2.5 rounded-full bg-[var(--accent)]" />
+              <span>Visitors</span>
+            </div>
+          </div>
+        </ResponsiveContainer>
+      </div>
+
     </section>
   );
 }

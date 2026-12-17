@@ -12,6 +12,7 @@
   --border-strong: #d4d6dc;
   --grid-line: rgba(17, 18, 20, 0.05);
   --accent: #0b7285;
+  --glass-inset: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%), linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 50%);
   --accent-strong: #075b6b;
   --accent-soft: #e2f0f1;
   --accent-foreground: #ffffff;
@@ -39,6 +40,7 @@
   --border: #22282e;
   --border-strong: #313a43;
   --accent: #46c8be;
+  --glass-inset: linear-gradient(135deg, rgba(0,0,0,0.3) 0%, transparent 50%), linear-gradient(135deg, rgba(0,0,0,0.1) 0%, transparent 50%);
   --accent-strong: #74ded5;
   --accent-soft: rgba(70, 200, 190, 0.12);
   --accent-foreground: #04201d;
@@ -203,6 +205,18 @@
     background-color: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-xl);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background-image: var(--glass-inset);
+  }
+  
+  .glass-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background-image: var(--glass-inset);
   }
 
   .eyebrow {
