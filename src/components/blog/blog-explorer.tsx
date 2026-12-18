@@ -109,16 +109,16 @@ export function BlogExplorer({ posts, tags, initialTag = null }: BlogExplorerPro
         </div>
 
         {tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by tag">
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5" role="group" aria-label="Filter by tag">
             <button
               type="button"
               aria-pressed={activeTag === null}
               onClick={() => resetTo(() => setActiveTag(null))}
               className={cn(
-                "rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "text-[12.5px] underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 activeTag === null
-                  ? "border-accent/40 bg-accent-soft text-accent"
-                  : "border-border bg-surface text-muted-foreground hover:text-foreground",
+                  ? "font-medium text-foreground underline decoration-accent decoration-2"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               All ({posts.length})
@@ -130,14 +130,14 @@ export function BlogExplorer({ posts, tags, initialTag = null }: BlogExplorerPro
                 aria-pressed={activeTag === tag}
                 onClick={() => resetTo(() => setActiveTag(activeTag === tag ? null : tag))}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "text-[12.5px] underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   activeTag === tag
-                    ? "border-accent/40 bg-accent-soft text-accent"
-                    : "border-border bg-surface text-muted-foreground hover:text-foreground",
+                    ? "font-medium text-foreground underline decoration-accent decoration-2"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 #{tag}{" "}
-                <span className="opacity-60">{count}</span>
+                <span className="text-[11px] opacity-60">{count}</span>
               </button>
             ))}
           </div>
@@ -145,7 +145,7 @@ export function BlogExplorer({ posts, tags, initialTag = null }: BlogExplorerPro
       </div>
 
       {/* Result count */}
-      <p className="mt-4 font-mono text-[11px] text-muted-foreground" aria-live="polite">
+      <p className="mt-5 text-[12px] text-muted-foreground" aria-live="polite">
         {filtered.length === 0
           ? "No matching articles"
           : `Showing ${start + 1}–${Math.min(start + perPage, filtered.length)} of ${filtered.length} article${
@@ -155,13 +155,13 @@ export function BlogExplorer({ posts, tags, initialTag = null }: BlogExplorerPro
 
       {/* List */}
       {visible.length > 0 ? (
-        <div className="mt-3 space-y-3">
+        <div className="mt-2 border-t border-border">
           {visible.map((post) => (
             <ArticleCard key={`${post.source}-${post.slug}`} post={post} />
           ))}
         </div>
       ) : (
-        <div className="surface-card mt-3 flex flex-col items-center px-6 py-10 text-center">
+        <div className="mt-3 flex flex-col items-center py-10 text-center">
           <span className="grid size-10 place-items-center rounded-xl border border-border bg-surface-muted text-muted-foreground">
             <PenLine className="size-4.5" />
           </span>

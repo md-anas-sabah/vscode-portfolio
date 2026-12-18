@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, PenLine } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ArticleCard } from "@/components/blog/article-card";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { Button } from "@/components/ui/button";
 import { getAllPosts } from "@/lib/blog";
 
 export async function FeaturedBlogs() {
@@ -17,24 +16,24 @@ export async function FeaturedBlogs() {
         title="Latest writing"
         description="Notes on engineering, products and things I learn while building."
         action={
-          <Button asChild variant="ghost" size="xs">
-            <Link href="/blog">
-              All posts
-              <ArrowRight />
-            </Link>
-          </Button>
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1 rounded-md text-[13px] font-medium text-accent transition-colors hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            All posts
+            <ArrowRight className="size-3.5" />
+          </Link>
         }
       />
 
       {featured.length > 0 ? (
-        <div className="space-y-3">
+        <div className="border-t border-border">
           {featured.map((post) => (
             <ArticleCard key={`${post.source}-${post.slug}`} post={post} />
           ))}
         </div>
       ) : (
-        <div className="surface-card flex flex-col items-center px-6 py-8 text-center">
-          <PenLine className="size-5 text-muted-foreground" />
+        <div className="border-t border-border py-8 text-center">
           <p className="mt-2 text-sm font-medium text-foreground">No posts published yet</p>
           <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
             Articles from DEV Community and local MDX notes will appear here as soon as they
